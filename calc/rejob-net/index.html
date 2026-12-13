@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전업주부 재취업 실수령액 계산기 · 4대보험·배우자공제·돌봄비 빼고 남는 돈 (2027년 기준)</title>
+<meta name="description" content="세전 월급을 넣으면 2027년 4대보험료와 소득세, 남편 연말정산 배우자공제, 아이돌봄·교통비까지 빼고 한 달에 실제로 남는 돈과 국민연금 예상액을 계산합니다.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2328;font-size:17px;line-height:1.6}
+header{background:#7a2e4a;color:#fff;padding:22px 18px 20px}
+header small{color:#ffd23f;font-weight:700;font-size:14px}
+header h1{margin:6px 0 0;font-size:23px;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.card>label:first-child{margin-top:0}
+.hint{font-weight:400;color:#6b7280;font-size:14px}
+input,select{width:100%;font-size:18px;padding:11px;border:2px solid #d9c4cd;border-radius:10px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:#7a2e4a}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-weight:700}
+.ck input{width:22px;height:22px;flex:none;margin-top:3px}
+.row2{display:flex;gap:8px}.row2>div{flex:1}
+.go{width:100%;margin-top:16px;padding:15px;font-size:19px;font-weight:800;background:#e02020;color:#ffeb00;border:0;border-radius:12px}
+.big{text-align:center;padding:6px 0 4px}
+.big .k{color:#6b7280;font-size:15px}
+.big .v{font-size:32px;font-weight:900;color:#7a2e4a}
+.big .v.red{color:#e02d2d}.big .v.grn{color:#1a8f3c}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:8px 4px;border-bottom:1px solid #f1e6ea}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+tr.sum td{color:#e02d2d;font-size:17px}
+tr.plus td{color:#1a8f3c}
+h2{font-size:18px;margin:0 0 8px;color:#7a2e4a}
+.note{font-size:14px;color:#6b7280}
+.tip{background:#fff8e1;border:2px solid #e02d2d;border-radius:12px;padding:12px 14px;font-weight:700;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><small>2027년 요율 · 2027년 귀속 배우자공제 기준 · 아이돌봄 2026년 요금</small><h1>전업주부 재취업 실수령액 계산기<br>벌어서 실제로 남는 돈은?</h1></header>
+<main>
+<div class="card">
+  <label>① 세전 월급 <span class="hint">(원, 식대 등 비과세 빼고)</span></label>
+  <input id="pay" inputmode="numeric" value="1,500,000">
+  <label>② 연말정산에서 나를 공제받는 가족 수 <span class="hint">(보통 본인 1명)</span></label>
+  <select id="fam"><option value="1">본인 1명</option><option value="2">본인 포함 2명</option></select>
+  <label class="ck"><input type="checkbox" id="duru"><span>직원 10명 미만 회사 + 최근 1년 국민연금·고용보험 가입 이력 없음 <span class="hint">(두루누리 80% 지원, 사장님이 신청해야 함)</span></span></label>
+  <label class="ck"><input type="checkbox" id="emp10"><span>고용보험료 정부안(근로자 1.0%) 적용 <span class="hint">(체크 안 하면 현재 0.9%)</span></span></label>
+
+  <label>③ 남편 연말정산 세율 구간 <span class="hint">(지방소득세 포함)</span></label>
+  <select id="hus">
+    <option value="0">남편 공제 안 받음 / 모름</option>
+    <option value="0.066">6.6% (과세표준 1,400만 원 이하)</option>
+    <option value="0.165" selected>16.5% (1,400만~5,000만 원)</option>
+    <option value="0.264">26.4% (5,000만~8,800만 원)</option>
+    <option value="0.385">38.5% (8,800만~1억 5,000만 원)</option>
+  </select>
+  <label>④ 올해(2027년) 일하는 개월 수</label>
+  <input id="mon" inputmode="numeric" value="12">
+
+  <label>⑤ 아이돌봄 이용 시간 <span class="hint">(한 달 시간)</span></label>
+  <input id="hrs" inputmode="numeric" value="63">
+  <div class="row2">
+    <div><label>소득 유형</label>
+      <select id="typ">
+        <option value="1918,2558">가형 (중위 75% 이하)</option>
+        <option value="5116,6394">나형 (75~120%)</option>
+        <option value="8952,9592" selected>다형 (120~150%)</option>
+        <option value="10870,11510">라형 (150~250%)</option>
+        <option value="12790,12790">지원 없음 (전액)</option>
+      </select></div>
+    <div><label>아이 출생</label>
+      <select id="age"><option value="0">2019년 이후</option><option value="1">2018년 이전</option></select></div>
+  </div>
+  <p class="note" style="margin:6px 0 0">아이돌봄서비스 시간제 기본형 2026년 시간당 12,790원 기준 본인부담금입니다(2027년 요금은 발표 전). 학원비·방과후 비용으로 대신 쓰려면 아래 ⑦에 넣으세요.</p>
+  <label>⑥ 출퇴근 교통비 <span class="hint">(한 달)</span></label>
+  <input id="trn" inputmode="numeric" value="63,000">
+  <label>⑦ 그 밖에 일 때문에 늘어나는 돈 <span class="hint">(점심·학원·옷 등, 한 달)</span></label>
+  <input id="etc" inputmode="numeric" value="0">
+  <label>⑧ 국민연금 총 가입 예상 연수 <span class="hint">(예전 직장 기간 포함, 10년 이상이어야 연금)</span></label>
+  <input id="yrs" inputmode="numeric" value="10">
+  <button class="go" id="go">계산하기</button>
+</div>
+
+<div id="out" class="hidden">
+<div class="card">
+  <div class="big"><div class="k">한 달에 실제로 남는 돈</div><div class="v red" id="left"></div></div>
+  <div class="big"><div class="k">통장에 들어오는 월급(실수령액)</div><div class="v" id="net"></div></div>
+</div>
+<div class="card">
+  <h2>월급에서 빠지는 돈</h2>
+  <table id="t1"></table>
+</div>
+<div class="card">
+  <h2>일하면서 새로 나가는 돈 (한 달)</h2>
+  <table id="t2"></table>
+  <p class="note" id="husnote"></p>
+</div>
+<div class="card">
+  <h2>대신 쌓이는 것</h2>
+  <table id="t3"></table>
+  <div class="tip" id="tip"></div>
+</div>
+</div>
+
+<div class="card note">
+  <b>계산 기준</b><br>
+  · 국민연금 5%(2027년, 기준소득월액 하한 41만·상한 659만 원), 건강보험 3.595%(2027년 7.19% 동결), 장기요양 = 건강보험료 × 0.9994 ÷ 7.19, 고용보험 0.9%(정부안 1.0% 선택 가능). 10원 미만 버림.<br>
+  · 소득세는 근로소득 간이세액표(소득세법 시행령 별표 2) 산식으로 계산하고 월 300만 원 이하 구간은 표 값과 원 단위까지 맞춰 확인했어요. 지방소득세는 소득세의 10%.<br>
+  · 두루누리: 월 보수 270만 원 미만, 국민연금·고용보험 근로자 몫 80% 지원(230만 원 이상은 230만 원 기준). 재산 과표 6억 원 이상·종합소득 4,300만 원 이상이면 제외.<br>
+  · 남편 공제: 2027년 귀속부터 근로소득만 있는 배우자는 연 총급여 750만 원 이하일 때 기본공제(150만 원) 가능. 넘으면 150만 원 × 남편 세율만큼 남편 세금이 늘어 한 달로 나눠 보여 줘요(실제 반영은 2028년 초 연말정산).<br>
+  · 국민연금 예상액: 국민연금공단 노령연금 예상연금월액표 산식 1.29 × (A값 3,193,511원 + 내 소득) × 지급률(10년 50%, 1개월마다 5/12%씩, 20년 초과는 1년마다 5% 가산). 2026년 A값 기준 오늘 가치 금액이며, 예전 가입 기간의 소득은 이번 월급과 같다고 가정합니다.<br>
+  · 회사 가족수당 변화, 근로장려금, 중소기업 취업자 소득세 감면은 집마다 달라 넣지 않았어요. 투자·세무 상담을 대신하지 않습니다.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=s=>Number(String(s).replace(/[^0-9.-]/g,''))||0;
+const w=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const f10=n=>Math.floor(Math.round(n*100)/1000)*10;
+document.querySelectorAll('input[inputmode=numeric]').forEach(el=>el.addEventListener('blur',()=>{const v=num(el.value);if(el.id!=='mon'&&el.id!=='yrs'&&el.id!=='hrs')el.value=v.toLocaleString('ko-KR')}));
+function ewd(t){if(t<=5e6)return t*.7;if(t<=15e6)return 3.5e6+(t-5e6)*.4;if(t<=45e6)return 7.5e6+(t-15e6)*.15;if(t<=1e8)return 12e6+(t-45e6)*.05;return Math.min(14.75e6+(t-1e8)*.02,2e7)}
+function prog(x){const B=[[14e6,.06],[50e6,.15],[88e6,.24],[150e6,.35],[3e8,.38],[5e8,.4],[1e9,.42],[1e30,.45]];let t=0,p=0;for(const[l,r]of B){if(x>l){t+=(l-p)*r;p=l}else{t+=(x-p)*r;break}}return t}
+function sp(t,fam){let s;if(t<=30e6)s=3.1e6+t*.04;else if(t<=45e6)s=3.1e6+t*.04-(t-30e6)*.05;else if(t<=70e6)s=3.1e6+t*.015;else if(t<=120e6)s=3.1e6+t*.005;else s=0;if(fam>=2&&t<=120e6)s+=5e5;return s}
+function credit(x,t){let c=x<=5e5?x*.55:275000+(x-5e5)*.3,l;if(t<=33e6)l=740000;else if(t<=70e6)l=Math.max(740000-(t-33e6)*.008,660000);else if(t<=120e6)l=Math.max(660000-(t-70e6)*.5,500000);else l=Math.max(500000-(t-120e6)*.5,200000);return Math.min(c,l)}
+function rowMid(p){const k=p/1000;let lo,wd;if(k<1500){wd=5}else if(k<3000){wd=10}else if(k<10000){wd=20}else{return p}lo=Math.floor(k/wd)*wd;return(lo+wd/2)*1000}
+function incomeTax(p,fam){if(p<1060000)return 0;const m=rowMid(p),t=m*12;const base=t-ewd(t)-1.5e6*fam-m*.045*12-sp(t,fam);const x=prog(Math.max(base,0));return f10(Math.max(x-credit(x,t),0)/12)}
+function calc(){
+ const pay=num($('pay').value),fam=+$('fam').value,mon=Math.min(Math.max(num($('mon').value),1),12);
+ const nb=Math.min(Math.max(Math.floor(pay/1000)*1000,410000),6590000);
+ let pen=f10(nb*.05),hi=f10(pay*.03595),lt=f10(hi*.9994/7.19),er=$('emp10').checked?.01:.009,ei=f10(pay*er);
+ let duru=0;
+ if($('duru').checked&&pay<2700000){const b=Math.min(pay,2300000),nbb=Math.floor(Math.min(Math.max(b,410000),6590000)/1000)*1000;duru=f10(f10(nbb*.05)*.8)+f10(f10(b*er)*.8);duru=Math.min(duru,pen+ei)}
+ const it=incomeTax(pay,fam),lit=f10(it*.1);
+ const ded=pen+hi+lt+ei+it+lit-duru,net=pay-ded;
+ const annual=pay*mon,hr=num($('hus').value);
+ const husLoss=annual>7.5e6?1.5e6*hr/12:0;
+ const typ=$('typ').value.split(','),rate=+typ[+$('age').value],care=num($('hrs').value)*rate;
+ const trn=num($('trn').value),etc=num($('etc').value);
+ const left=net-husLoss-care-trn-etc;
+ $('left').textContent=w(left);$('left').className='v '+(left<pay*.5?'red':'grn');$('net').textContent=w(net);
+ let r=[['국민연금(5%)',pen],['건강보험(3.595%)',hi],['장기요양보험',lt],['고용보험('+(er*100).toFixed(1)+'%)',ei],['소득세(간이세액표)',it],['지방소득세',lit]];
+ let h=r.map(x=>`<tr><td>${x[0]}</td><td>-${w(x[1])}</td></tr>`).join('');
+ if(duru)h+=`<tr class="plus"><td>두루누리 지원(연금·고용 80%)</td><td>+${w(duru)}</td></tr>`;
+ h+=`<tr class="sum"><td>빠지는 돈 합계</td><td>-${w(ded)}</td></tr>`;$('t1').innerHTML=h;
+ $('t2').innerHTML=`<tr><td>남편 세금 증가(배우자공제 상실, 월 환산)</td><td>-${w(husLoss)}</td></tr><tr><td>아이돌봄 본인부담(${num($('hrs').value)}시간 × ${rate.toLocaleString()}원)</td><td>-${w(care)}</td></tr><tr><td>교통비</td><td>-${w(trn)}</td></tr><tr><td>그 밖의 돈</td><td>-${w(etc)}</td></tr><tr class="sum"><td>합계</td><td>-${w(husLoss+care+trn+etc)}</td></tr>`;
+ $('husnote').textContent=annual>7.5e6?`올해 총급여 ${w(annual)}가 750만 원을 넘어 남편이 배우자공제 150만 원을 못 받아요. 월 ${Math.floor(7.5e6/mon).toLocaleString()}원 이하로 ${mon}개월 일하면 공제가 유지돼요.`:`올해 총급여 ${w(annual)}로 750만 원 이하라 남편 배우자공제가 그대로 유지돼요(2027년 귀속 기준).`;
+ const yrs=Math.max(num($('yrs').value),0),P=yrs*12;let pr=0;
+ if(P>=120){const pay2=Math.min(nb,6590000);let rt=.5+(Math.min(P,240)-120)*(5/12)/100;let base=1.29*(3193511+pay2)*rt;if(P>240)base=1.29*(3193511+pay2)*(1+.05*(P-240)/12);pr=f10(base/12)}
+ const comp=pen; // 회사도 같은 금액을 국민연금에 냄
+ $('t3').innerHTML=`<tr><td>회사가 내 국민연금에 넣는 돈(월)</td><td>+${w(comp)}</td></tr><tr><td>국민연금 예상액(${yrs}년 가입, 월)</td><td>${P>=120?'+'+w(pr):'10년 미만이라 연금 없음'}</td></tr><tr><td>실업급여 자격(이직 전 18개월 중 가입 180일)</td><td>주 5일이면 약 7~8개월</td></tr>`;
+ $('tip').textContent=left<pay*.5?`월급의 ${Math.round(left/pay*100)}%만 남아요. 그래도 회사가 국민연금에 월 ${comp.toLocaleString()}원을 같이 넣어 주고, 일한 기간이 실업급여·경력으로 남는다는 점도 함께 따져 보세요.`:`월급의 ${Math.round(left/pay*100)}%가 남아요. 회사가 국민연금에 월 ${comp.toLocaleString()}원을 같이 넣어 주는 것도 숨은 수입이에요.`;
+ $('out').classList.remove('hidden');$('out').scrollIntoView({behavior:'smooth'});
+}
+$('go').addEventListener('click',calc);
+</script>
+</body>
+</html>
