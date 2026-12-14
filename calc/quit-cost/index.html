@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퇴사하면 사라지는 돈 계산기 · 회사가 내 주던 4대보험·퇴직금·복지비 (2027년 기준)</title>
+<meta name="description" content="세전 월급을 넣으면 회사가 월급 말고 따로 내 주던 4대보험료·퇴직금·복지비와, 퇴사 후 같은 연금·건강보험·퇴직금을 내 돈으로 유지하려면 얼마를 벌어야 하는지 계산합니다.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2328;font-size:17px;line-height:1.6}
+header{background:#1b2a4a;color:#fff;padding:22px 18px 20px}
+header small{color:#ffd23f;font-weight:700;font-size:14px}
+header h1{margin:6px 0 0;font-size:23px;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.card>label:first-child{margin-top:0}
+.hint{font-weight:400;color:#6b7280;font-size:14px}
+input,select{width:100%;font-size:18px;padding:11px;border:2px solid #c9d3e6;border-radius:10px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:#1b2a4a}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-weight:700}
+.ck input{width:22px;height:22px;flex:none;margin-top:3px}
+.go{width:100%;margin-top:16px;padding:15px;font-size:19px;font-weight:800;background:#e02020;color:#ffeb00;border:0;border-radius:12px}
+.big{text-align:center;padding:6px 0 4px}
+.big .k{color:#6b7280;font-size:15px}
+.big .v{font-size:32px;font-weight:900;color:#1b2a4a}
+.big .v.red{color:#e02d2d}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:8px 4px;border-bottom:1px solid #e6ebf3}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+tr.sum td{color:#e02d2d;font-size:17px}
+h2{font-size:18px;margin:0 0 8px;color:#1b2a4a}
+.note{font-size:14px;color:#6b7280}
+.tip{background:#fff8e1;border:2px solid #e02d2d;border-radius:12px;padding:12px 14px;font-weight:700;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><small>2027년 요율 · 산재보험 2026년 평균 · 기업체노동비용조사(2025 회계연도)</small><h1>퇴사하면 사라지는 돈 계산기<br>회사는 내 월급 말고 얼마를 더 쓸까?</h1></header>
+<main>
+<div class="card">
+  <label>① 세전 월급 <span class="hint">(원, 식대 등 비과세 빼고)</span></label>
+  <input id="pay" inputmode="numeric" value="5,000,000">
+  <label>② 회사 직원 수 <span class="hint">(고용안정·직업능력개발 보험료율이 달라요)</span></label>
+  <select id="size">
+    <option value="0.0025" selected>150명 미만 (0.25%)</option>
+    <option value="0.0045">150명 이상 우선지원대상기업 (0.45%)</option>
+    <option value="0.0065">150명 이상 1,000명 미만 (0.65%)</option>
+    <option value="0.0085">1,000명 이상 (0.85%)</option>
+  </select>
+  <label>③ 산재보험료율 <span class="hint">(%, 업종마다 달라요. 모르면 2026년 평균 1.47)</span></label>
+  <input id="sj" inputmode="decimal" value="1.47">
+  <label>④ 회사 복지비(식사비·교통비 등) 한 달 <span class="hint">(모르면 평균 중 선택)</span></label>
+  <select id="welsel">
+    <option value="157000" selected>300명 미만 회사 평균 15만 7,000원</option>
+    <option value="480000">300명 이상 회사 평균 48만 원</option>
+    <option value="303000">전체 평균 30만 3,000원</option>
+    <option value="0">넣지 않음</option>
+    <option value="custom">직접 입력</option>
+  </select>
+  <input id="wel" class="hidden" inputmode="numeric" value="0" style="margin-top:8px">
+  <label class="ck"><input type="checkbox" id="ui10"><span>고용보험료 정부안(회사 몫 1.0%) 적용 <span class="hint">(체크 안 하면 현재 0.9%)</span></span></label>
+  <button class="go" id="go">계산하기</button>
+</div>
+
+<div id="out" class="hidden">
+<div class="card">
+  <div class="big"><div class="k">회사가 나 한 명에게 쓰는 돈(한 달)</div><div class="v" id="r_cost">-</div></div>
+  <div class="big"><div class="k">월급 말고 따로 쓰는 돈 = 퇴사하면 사라지는 돈</div><div class="v red" id="r_extra">-</div></div>
+</div>
+<div class="card">
+  <h2>회사가 따로 내 주던 돈(한 달)</h2>
+  <table id="t1"></table>
+  <p class="note">국민연금 기준소득월액 상한 659만 원(2026.7~2027.6)·하한 41만 원 반영. 퇴직금은 1년 근무마다 한 달 치를 월급÷12로 나눠 계산(상여금 제외).</p>
+</div>
+<div class="card">
+  <h2>나가서 똑같이 유지하려면 더 필요한 돈</h2>
+  <table id="t2"></table>
+  <div class="tip" id="r_tip"></div>
+  <p class="note">같은 금액을 사업소득 등 '소득'으로 번다고 보고, 지역가입자로 국민연금 10%·건강보험 소득분 7.19%·장기요양을 모두 내가 내며 퇴직금만큼 스스로 모은다고 가정했어요. 지역 건강보험 재산 보험료, 종합소득세 차이, 고용·산재보험은 넣지 않았어요.</p>
+</div>
+</div>
+
+<div class="card note">
+  요율: 국민연금 10%(회사 5%, 국민연금법 부칙), 건강보험 7.19%(회사 3.595%, 2026.9.8 건정심), 장기요양 0.9994%(건강보험료의 13.90%, 2026.10.30), 고용보험 실업급여 회사 0.9%(정부안 1.0%는 시행령 개정 전), 고용안정·직업능력개발 0.25~0.85%(전액 회사), 산재보험 2026년 평균 1.47%(업종별 상이, 전액 회사). 복지비 평균은 고용노동부 2025 회계연도 기업체노동비용조사(2026.9.30 발표). 10원 미만은 버림. 실제 금액은 회사·업종에 따라 다릅니다.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=s=>Number(String(s).replace(/[^0-9.]/g,''))||0;
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const f10=x=>Math.floor(Math.round(x*1000)/1000/10)*10;
+$('pay').addEventListener('blur',e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''});
+$('welsel').addEventListener('change',e=>{$('wel').classList.toggle('hidden',e.target.value!=='custom')});
+function calc(){
+  const pay=num($('pay').value); if(!pay) return;
+  const pb=Math.min(Math.max(pay,410000),6590000);
+  const np=f10(pb*0.05), hi=f10(pay*0.03595), lt=f10(hi*0.9994/7.19);
+  const ui=f10(pay*($('ui10').checked?0.010:0.009)), st=f10(pay*Number($('size').value));
+  const sj=f10(pay*num($('sj').value)/100), ret=Math.round(pay/12);
+  const ws=$('welsel').value, wel=ws==='custom'?num($('wel').value):Number(ws);
+  const extra=np+hi+lt+ui+st+sj+ret+wel;
+  $('r_cost').textContent=won(pay+extra); $('r_extra').textContent=won(extra);
+  const rows=[['국민연금 회사 몫(5%)',np],['건강보험 회사 몫(3.595%)',hi],['장기요양보험 회사 몫',lt],['고용보험 실업급여 회사 몫',ui],['고용안정·직업능력개발',st],['산재보험(전액 회사)',sj],['퇴직금 적립(월급÷12)',ret],['복지비(식사·교통 등)',wel]];
+  $('t1').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+won(r[1])+'</td></tr>').join('')+'<tr class="sum"><td>합계</td><td>'+won(extra)+'</td></tr>';
+  const rep=[['국민연금 회사 몫까지 내가',np],['건강보험·장기요양 회사 몫까지 내가',hi+lt],['퇴직금만큼 스스로 저축',ret]];
+  const repSum=np+hi+lt+ret;
+  $('t2').innerHTML=rep.map(r=>'<tr><td>'+r[0]+'</td><td>'+won(r[1])+'</td></tr>').join('')+'<tr class="sum"><td>한 달에 더 필요한 돈</td><td>'+won(repSum)+'</td></tr>';
+  $('r_tip').textContent='월급 '+won(pay)+'과 같은 수준을 유지하려면 한 달에 약 '+won(pay+repSum)+'은 벌어야 해요'+(wel?' (복지비 '+won(wel)+'까지 메우면 '+won(pay+repSum+wel)+')':'')+'.';
+  $('out').classList.remove('hidden');
+}
+$('go').addEventListener('click',calc);
+calc();
+</script>
+</body>
+</html>
