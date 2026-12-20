@@ -53,7 +53,7 @@ def order(pts):
     i=np.argmin(p.sum(1)); return np.roll(p,-i,0)  # tl,tr,br,bl (clockwise in image coords)
 def find_quad(fr):
     hsv=cv2.cvtColor(fr,cv2.COLOR_BGR2HSV)
-    m=cv2.inRange(hsv,(35,70,60),(90,255,255))
+    m=cv2.inRange(hsv,(40,120,100),(85,255,255))
     m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((21,21),np.uint8))
     cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
     if not cs: return None,m
@@ -90,6 +90,9 @@ def comp_screen(fr,shot_path,mode,state):
     al=cv2.GaussianBlur(cv2.bitwise_and(poly,m),(5,5),0).astype(np.float32)[...,None]/255
     # brighten screen a bit like a lit display, slight glare
     out=(fr*(1-al)+warp*al).astype(np.uint8)
+    band=(cv2.dilate(poly,np.ones((15,15),np.uint8))>0)&(al[...,0]<0.5)
+    b,g,r=out[...,0].astype(np.int16),out[...,1].astype(np.int16),out[...,2].astype(np.int16)
+    g2=np.minimum(g,(np.maximum(r,b)*1.05).astype(np.int16)); out[...,1]=np.where(band,g2,g).astype(np.uint8)
     return out,q.mean(0)
 class Src:
     def __init__(s,p,start):
