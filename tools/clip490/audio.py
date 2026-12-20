@@ -24,7 +24,9 @@ for j in range(int(tot/4)+2):
         bgm[s:e]+=env*(np.sin(2*np.pi*f/2*tt)*0.5+np.sin(2*np.pi*f*tt+0.3*np.sin(2*np.pi*0.5*tt))*0.25)
     # light pluck on beat
     for b in range(8):
-        ps=s+int(b*0.5*SR); pe=min(e,ps+int(0.4*SR)); pt=t[ps:pe]-t[ps]
+        ps=s+int(b*0.5*SR)
+        if ps>=e: break
+        pe=min(e,ps+int(0.4*SR)); pt=t[ps:pe]-t[ps]
         bgm[ps:pe]+=np.sin(2*np.pi*ch[j%4][b%4]*2*pt)*np.exp(-pt*9)*0.35
 bgm/=np.abs(bgm).max(); out+=bgm*0.07
 out=out[:int(tot*SR)]; out/=max(1,np.abs(out).max()/0.95)

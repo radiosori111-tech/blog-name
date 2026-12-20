@@ -79,6 +79,7 @@ def comp_screen(fr,shot_path,mode,state):
     if q is None: return fr,None
     if 'q' in state: q=0.6*state['q']+0.4*q  # smooth
     state['q']=q
+    q=q.mean(0)+(q-q.mean(0))*1.05
     w=(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3]))/2; h=(np.linalg.norm(q[3]-q[0])+np.linalg.norm(q[2]-q[1]))/2
     key=(shot_path,mode,round(w/h,2))
     if state.get('k')!=key: state['k']=key; state['s']=prep_shot(shot_path,w/h,mode)
@@ -86,7 +87,7 @@ def comp_screen(fr,shot_path,mode,state):
     M=cv2.getPerspectiveTransform(np.float32([[0,0],[sw,0],[sw,sh],[0,sh]]),q)
     warp=cv2.warpPerspective(s,M,(fr.shape[1],fr.shape[0]),flags=cv2.INTER_AREA)
     poly=np.zeros(fr.shape[:2],np.uint8); cv2.fillConvexPoly(poly,q.astype(np.int32),255)
-    poly=cv2.erode(poly,np.ones((3,3),np.uint8))
+    
     al=cv2.GaussianBlur(cv2.bitwise_and(poly,m),(5,5),0).astype(np.float32)[...,None]/255
     # brighten screen a bit like a lit display, slight glare
     out=(fr*(1-al)+warp*al).astype(np.uint8)
