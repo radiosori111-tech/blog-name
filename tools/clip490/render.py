@@ -37,7 +37,7 @@ SC=[("cover",0,0.5,None,None),
 ("v/42621.mp4",4.0,None,A+'490_09_next5.jpg','top'),
 ("v/4808.mp4",3.0,0.5,None,None)]
 CARDS={7:[("1등","1,000만 원"),("2등","500만 원"),("3등","300만 원")],
-8:[("1~3등","당첨자끼리 나눔"),("남으면","이월 없음")],
+8:[("1~3등","나눠 받기"),("남으면","이월 없음")],
 9:[("4등","1,000원"),("5등","로또 3장")]}
 N=int(sys.argv[1]) if len(sys.argv)>1 else len(SC)
 GAP=0.28
@@ -86,7 +86,7 @@ def comp_screen(fr,shot_path,mode,state):
     if q is None: return fr,None
     if 'q' in state: q=0.6*state['q']+0.4*q  # smooth
     state['q']=q
-    q=q.mean(0)+(q-q.mean(0))*1.05
+    q=q.mean(0)+(q-q.mean(0))*1.07
     w=(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3]))/2; h=(np.linalg.norm(q[3]-q[0])+np.linalg.norm(q[2]-q[1]))/2
     key=(shot_path,mode,round(w/h,2))
     if state.get('k')!=key: state['k']=key; state['s']=prep_shot(shot_path,w/h,mode)
@@ -158,10 +158,10 @@ def cap_img(chunk):
     return np.array(im)
 FK=font('SemiBold',34)
 def key_img(t):
-    im=Image.new('RGBA',(W,H),(0,0,0,0)); sh=Image.new('RGBA',(W,H),(0,0,0,0))
-    ImageDraw.Draw(sh).text((W/2,170),t,font=FK,fill=(0,0,0,200),anchor='mm')
-    sh=sh.filter(ImageFilter.GaussianBlur(4)); im.alpha_composite(sh)
-    ImageDraw.Draw(im).text((W/2,170),t,font=FK,fill=(255,255,255,255),anchor='mm')
+    im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
+    tw=d.textlength(t,font=FK)
+    d.rounded_rectangle([(W-tw)/2-26,140,(W+tw)/2+26,200],30,fill=(0,0,0,150))
+    d.text((W/2,170),t,font=FK,fill=(255,255,255,255),anchor='mm')
     return np.array(im)
 FP=font('ExtraBold',64)
 def prize_img(rows,k):
