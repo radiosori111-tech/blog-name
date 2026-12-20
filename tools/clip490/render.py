@@ -24,18 +24,21 @@ KEY=[None,"토스 무료 로또","혜택 → 함께 토스 켜기","하루 최�
 "일요일 0시 ~ 토요일 밤 8시","토스 로또 당첨금","1~3등은 나눠 받기","4등 · 5등","직접 응모해 봤더니","다음 회차 응모 완료","만 19세 이상"]
 # scene: (src, start, crop_cx, keyshot, keyfit)
 SC=[("cover",0,0.5,None,None),
-("v/14669.mp4",0.5,0.62,None,None),
-("v/8839.mp4",0.3,0.55,A+'490_03_benefit_tab.jpg','crop'),
-("v/9083.mp4",0.5,0.62,A+'490_04_together.jpg','crop'),
+("v/42630.mp4",0.3,None,A+'490_09_next5.jpg','top'),
+("v/42621.mp4",0.2,None,A+'490_03_benefit_tab.jpg','crop'),
+("v/42630.mp4",5.0,None,A+'490_04_together.jpg','crop'),
 ("v/10455.mp4",1.0,0.5,None,None),
 ("v/39798.mp4",1.0,0.62,None,None),
 ("v/28886.mp4",1.0,0.55,None,None),
-("v/48907.mp4",1.0,0.5,None,None),
-("v/46984.mp4",3.0,0.5,None,None),
-("v/14006.mp4",2.0,0.55,None,None),
+("gfx",0,0,None,None),
+("gfx",6,0,None,None),
+("gfx",12,0,None,None),
 ("v/42750.mp4",0.5,None,A+'490_08_round81.jpg','fit'),
-("v/8839.mp4",5.0,0.55,A+'490_09_next5.jpg','fit'),
+("v/42621.mp4",4.0,None,A+'490_09_next5.jpg','top'),
 ("v/4808.mp4",3.0,0.5,None,None)]
+CARDS={7:[("1등","1,000만 원"),("2등","500만 원"),("3등","300만 원")],
+8:[("1~3등","당첨자끼리 나눔"),("남으면","이월 없음")],
+9:[("4등","1,000원"),("5등","로또 3장")]}
 N=int(sys.argv[1]) if len(sys.argv)>1 else len(SC)
 GAP=0.28
 durs=[sf.info(f's{i+1}.wav').duration for i in range(N)]
@@ -70,6 +73,10 @@ def prep_shot(path,aspect,mode):
         tw=int(h*aspect)
         if tw<=w: x0=(w-tw)//2; return im[:,x0:x0+tw]
         th=int(w/aspect); return im[:th]
+    if mode=='top':
+        th=int(w/aspect)
+        if th>=h: pad=np.full((th,w,3),(246,244,242),np.uint8); pad[:h]=im; return pad
+        return im[:th]
     # fit with padding
     if w/h>aspect: th=int(w/aspect); pad=np.full((th,w,3),(246,244,242),np.uint8); y0=(th-h)//2; pad[y0:y0+h]=im; return pad
     tw=int(h*aspect); pad=np.full((h,tw,3),(246,244,242),np.uint8); x0=(tw-w)//2; pad[:,x0:x0+w]=im; return pad
@@ -157,15 +164,30 @@ def key_img(t):
     ImageDraw.Draw(im).text((W/2,170),t,font=FK,fill=(255,255,255,255),anchor='mm')
     return np.array(im)
 FP=font('ExtraBold',64)
-def prize_img(k):
+def prize_img(rows,k):
     im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
-    rows=[("1등","1,000만 원"),("2등","500만 원"),("3등","300만 원")]
     for i,(a,b) in enumerate(rows[:k]):
         y=330+i*120
-        d.rounded_rectangle([110,y,W-110,y+100],24,fill=(255,255,255,235))
-        d.text((150,y+50),a,font=FP,fill=(49,130,246),anchor='lm')
-        d.text((W-150,y+50),b,font=FP,fill=(20,20,20),anchor='rm')
+        d.rounded_rectangle([90,y,W-90,y+100],24,fill=(255,255,255,235))
+        d.text((130,y+50),a,font=FP,fill=(49,130,246),anchor='lm')
+        d.text((W-130,y+50),b,font=FP,fill=(20,20,20),anchor='rm')
     return np.array(im)
+def make_bokeh():
+    import random; random.seed(11)
+    BW,BH=int(W*1.5),int(H*1.3)
+    yv=np.linspace(0,1,BH)[:,None,None]; bg=(np.array([10,14,30])*(1-yv)+np.array([28,12,40])*yv)*np.ones((1,BW,1))
+    img=Image.fromarray(bg.astype('uint8')); bk=Image.new('RGB',(BW,BH),0); d=ImageDraw.Draw(bk)
+    for i in range(60):
+        r=random.randint(20,100); cx=random.randint(0,BW); cy=random.randint(0,BH)
+        c=random.choice([(255,190,70),(255,150,60),(80,140,255),(255,90,120),(255,220,140)]); a=random.uniform(.2,.6)
+        d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=tuple(int(v*a) for v in c))
+    from PIL import ImageChops
+    img=ImageChops.add(img,bk.filter(ImageFilter.GaussianBlur(16)))
+    return cv2.cvtColor(np.array(img),cv2.COLOR_RGB2BGR)
+BOK=make_bokeh()
+def gfx_frame(t0,t):
+    x=int((t0+t)*14)%(BOK.shape[1]-W); y=int((BOK.shape[0]-H)/2+np.sin((t0+t)/3)*40)
+    return BOK[y:y+H,x:x+W].copy()
 def over(fr,rgba,alpha=1.0):
     a=rgba[...,3:4].astype(np.float32)/255*alpha
     bgr=rgba[...,[2,1,0]].astype(np.float32)
@@ -177,13 +199,19 @@ rng=np.random.default_rng(1)
 timeline=[]; T=0
 for i in range(N):
     D=durs[i]+GAP; timeline.append((T,D)); src,st,cx,shot,mode=SC[i]
-    S=None if src=='cover' else Src(src,st)
+    S=None if src in ('cover','gfx') else Src(src,st)
     chunks=SUB[i].split('|'); w=np.array([len(re.sub(r'[\[\] ,.?]','',c))+2 for c in chunks],float); bnd=np.cumsum(w)/w.sum()*durs[i]
     caps=[cap_img(c) for c in chunks]; kimg=key_img(KEY[i]) if KEY[i] else None
     state={}; nf=int(round(D*FPS)); ccx=cx
     for f in range(nf):
         t=f/FPS; p=t/D
-        if S is None:
+        if src=='gfx':
+            fr=gfx_frame(st,t)
+            if kimg is not None: fr=over(fr,kimg,min(1,t/0.3))
+            rows=CARDS[i]; k=min(len(rows),1+int(t/max(0.4,durs[i]/len(rows))))
+            fr=over(fr,prize_img(rows,k))
+            ci=min(int(np.searchsorted(bnd,t)),len(caps)-1); fr=over(fr,caps[ci])
+        elif S is None:
             z=1.0+0.07*p; fr=cv2.resize(cover,None,fx=z*W/1080,fy=z*W/1080,interpolation=cv2.INTER_AREA)
             y0=(fr.shape[0]-H)//2; x0=(fr.shape[1]-W)//2; fr=fr[y0:y0+H,x0:x0+W].copy()
         else:
@@ -195,8 +223,6 @@ for i in range(N):
             z=1.0+0.06*p+(0.04*max(0,1-t/0.25))  # slow push + tiny punch-in at cut
             fr=grade(crop916(raw,ccx if ccx is not None else 0.5,z))
             if kimg is not None: fr=over(fr,kimg,min(1,t/0.3))
-            if i==7:
-                k=1+sum(t>b for b in [durs[i]*0.33,durs[i]*0.66]); fr=over(fr,prize_img(k))
             ci=int(np.searchsorted(bnd,t)); ci=min(ci,len(caps)-1)
             fr=over(fr,caps[ci])
         n=rng.normal(0,4,(H//2,W//2,1)).astype(np.float32); n=cv2.resize(n,(W,H))[...,None]
